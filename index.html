@@ -197,6 +197,8 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
 #lastBox .card{border-left:6px solid var(--blue)}
 .beat{margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--soft);border-left:4px solid var(--red);font-size:15px;line-height:1.4}
 .beat b{font-weight:600}
+.endrow>button{flex:1 1 0;min-height:52px}
+.beat .up5{display:block;margin-top:4px}
 .pbtag{display:inline-grid;place-items:center;font-size:12px;font-weight:700;letter-spacing:.02em;background:var(--red);color:#fff;border-radius:6px;padding:2px 4px;line-height:1.1}
 #tList{margin-top:18px}
 </style>
@@ -244,7 +246,7 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
    </aside>
    <div>
     <div id="exList"></div>
-    <button class="pri" id="addExBtn" style="width:100%">Add exercise</button>
+    <div class="row endrow"><button class="pri" id="addExBtn">Add exercise</button><button class="pri hide" id="finish2">Finish workout</button></div>
    </div>
   </div>
  </div>
@@ -752,7 +754,18 @@ function beatLine(n,t,skipId){
  else goal=`${fmtW(w)} × ${fmtW(r+1)} or ${fmtW(w+2.5)} × ${fmtW(r)}`;
  const pb=bestBefore(n,t,skipId);
  const pbS=pb===null?'':t==='bw'?` · PB ${fmtW(pb)} reps`:t==='time'?` · PB ${clock(pb)}`:t==='assist'?` · PB ${fmtW(-pb)} kg assist`:t==='carry'?` · PB ${fmtW(pb)} kg`:` · PB est. max ${Math.round(pb)} kg`;
- return `<p class="beat"><span class="mut">Last time · ${esc(shortDate(L.s.start))}</span> top set <b>${esc(fmtSet(top,t))}</b>${esc(pbS)}<br>Beat it: <b>${esc(goal)}</b></p>`;
+ const up=up5(t,w,r);
+ return `<p class="beat"><span class="mut">Last time · ${esc(shortDate(L.s.start))}</span> top set <b>${esc(fmtSet(top,t))}</b>${esc(pbS)}<br>Beat it: <b>${esc(goal)}</b>${up?`<span class="up5">5% up: <b>${esc(up)}</b></span>`:''}</p>`;
+}
+/* 5% more than last time's top set: weight for loaded lifts, reps for bodyweight, seconds for holds */
+function up5(t,w,r){
+ const half=v=>Math.round(v*2)/2;
+ if(t==='bw')return r>0?`${fmtW(Math.max(r+1,Math.ceil(r*1.05)))} reps${w>0?' at +'+fmtW(w)+' kg':''}`:'';
+ if(t==='time')return r>0?`a ${clock(Math.max(r+1,Math.ceil(r*1.05)))} hold`:'';
+ if(t==='assist')return w>0?`${fmtW(Math.max(0,Math.min(w-0.5,half(w*0.95))))} kg assist × ${fmtW(r)}`:'';
+ if(t==='carry')return w>0?`${fmtW(Math.max(w+0.5,half(w*1.05)))} kg each hand for ${fmtW(r)} m`:'';
+ if(w>0)return `${fmtW(Math.max(w+0.5,half(w*1.05)))} kg × ${fmtW(r)}`;
+ return r>0?`${fmtW(Math.max(r+1,Math.ceil(r*1.05)))} reps`:'';
 }
 function lastEntry(n,skipId){
  const k=key(n);
@@ -1020,11 +1033,15 @@ function renderLive(){
  if(focusEx>=active.ex.length)focusEx=Math.max(0,active.ex.length-1);
  let letter=0;
  $('exList').innerHTML=groups(active.ex).map(g=>g.length>1
-  ?`<div class="ss"><p class="sslbl"><b>Superset ${'ABCDEFGHIJ'[letter++]||''}</b> <span class="mut">· one set of each, then rest</span></p>${g.map(i=>exHTML(active.ex[i],i)).join('')}</div>`
+  ?`<div class="ss"><p class="sslbl"><b>Superset ${'ABCDEFGHIJ'[letter++]||''}</b> <span class="mut">· back to back</span></p>${g.map(i=>exHTML(active.ex[i],i)).join('')}</div>`
   :exHTML(active.ex[g[0]],g[0])).join('')||'<div class="card dash"><p class="mut">No exercises yet. Add one below.</p></div>';
  $('finishMsg').classList.add('hide');$('discardAsk').classList.add('hide');
  $('rpe').value=active.rpe||6;$('rpeV').textContent=active.rpe?effLbl(active.rpe):'not rated yet';
- drawBar();tickClock();
+ drawBar();endRow();tickClock();
+}
+function endRow(){
+ const all=!!active&&active.ex.length>0&&active.ex.every(e=>e.sets.length&&e.sets.every(s=>s.ok));
+ $('finish2').classList.toggle('hide',!all);$('addExBtn').classList.toggle('pri',!all);
 }
 function setFocus(i){
  if(i===focusEx)return;focusEx=i;
@@ -1043,11 +1060,13 @@ function markDone(i,j,val){
   toast(`New PB! ${x.n}: ${pbText(t,s,before)}`,true);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(err){}
  }
  if(s.ok){
-  const g=groups(active.ex).find(g=>g.includes(i)),k=g.indexOf(i);
-  if(g.length>1&&k<g.length-1){const nx=g[k+1];setFocus(nx);const el=document.querySelector(`.ex[data-i="${nx}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
-  else startRest();
+  if(x.sets.every(y=>y.ok)){
+   const n=active.ex.length,order=[...Array(n).keys()].map(k=>(i+1+k)%n),nx=order.find(k=>active.ex[k].sets.some(y=>!y.ok));
+   if(nx!==undefined){setFocus(nx);const el=document.querySelector(`.ex[data-i="${nx}"]`);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})}
+  }
+  startRest();
  }
- drawBar();saveLater();
+ drawBar();endRow();saveLater();
 }
 const ex=$('exList');
 ex.addEventListener('input',e=>{
@@ -1075,6 +1094,7 @@ ex.addEventListener('click',e=>{
  if(act==='rmEx'){if(!armed(b))return;active.ex.splice(i,1);renderLive();saveLater()}
 });
 $('addExBtn').onclick=e=>openPick('live',e.currentTarget);
+$('finish2').onclick=()=>$('finish').click();
 function addToWorkout(n){
  if(!active)return;
  const pe=lastEntry(n),prev=pe&&pe.sets;
@@ -1168,7 +1188,7 @@ function beep(){
 }
 function nextUp(){
  if(!active||!active.ex.length)return '';
- const G=groups(active.ex),gi=Math.max(0,G.findIndex(g=>g.includes(focusEx))),order=[...G.slice(gi),...G.slice(0,gi)].flat();
+ const n=active.ex.length,order=[...Array(n).keys()].map(k=>(focusEx+k)%n);
  for(const i of order){const e=active.ex[i],j=e.sets.findIndex(s=>!s.ok);if(j<0)continue;
   const s=e.sets[j],t=T(e),has=num(s.w)>0||R(s)>0;
   return `Next: ${e.n} · set ${j+1}${has?' · '+(t==='bar'||t==='load'?fmtW(num(s.w))+' kg × '+fmtW(R(s)):fmtSet(s,t)):''}`}
