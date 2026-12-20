@@ -258,12 +258,12 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
 .rrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
 .rrow .icon{align-self:end}
 .rrow .mu{grid-column:1/-1;margin-top:0}
-.rsub{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr));gap:8px}
+.rsub{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2.2fr) repeat(4,minmax(0,1fr));gap:8px}
 .lnk{grid-column:1/-1;display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}
 .lnk input{width:22px;height:22px;min-height:22px;padding:0;accent-color:var(--red)}
 .rrow.linked{border-left:5px solid var(--red)}
 .icon{padding:0;width:44px;display:grid;place-items:center}
-@media(max-width:560px){.rsub{grid-template-columns:repeat(3,minmax(0,1fr))}.rsub .mini:first-child{grid-column:1/-1}}
+@media(max-width:560px){.rsub{grid-template-columns:repeat(4,minmax(0,1fr))}.rsub .mini:first-child{grid-column:1/-1}}
 </style>
 <section id="v-routines" class="hide">
  <div class="head"><h2>Routines</h2><div class="row" id="rHeadBtns"><button id="tplBtn" aria-expanded="false" aria-controls="tList">Templates</button><button class="pri" id="newR">New routine</button></div></div>
@@ -504,6 +504,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const XI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const TYPES={bar:'Barbell',load:'Dumbbell, cable or machine',bw:'Bodyweight',assist:'Assisted',time:'Timed hold',carry:'Carry'};
+const RESTS=[[0,'Auto','Auto'],[30,'30s','30s'],[45,'45s','45s'],[60,'60s','60s'],[90,'90s','90s'],[120,'2m','2 min'],[150,'2½m','2.5 min'],[180,'3m','3 min'],[240,'4m','4 min']];
+const restLbl=v=>{const r=RESTS.find(x=>x[0]===v);return r?r[2]:v+'s'};
 const COL={bar:'kg total',load:'kg',bw:'+kg',assist:'Assist kg',time:'+kg',carry:'kg/hand'};
 const REPCOL={bar:'Reps',load:'Reps',bw:'Reps',assist:'Reps',time:'Secs',carry:'Metres'};
 const HINT={bar:'Enter the total: bar (20 kg) plus every plate on both sides.',load:'Enter the weight you select: the stack setting or one dumbbell. Single-arm: one arm’s setting.',bw:'Enter only weight you add with a belt or vest. Leave blank for none.',assist:'Enter the assistance the machine gives. Less is better, and Progress counts it that way.',time:'Enter how long you held it in seconds, or use the stopwatch. Add weight only if you wore a vest or held a plate.',carry:'Enter the weight in each hand and how far you walked, in metres.'};
@@ -542,17 +544,17 @@ const STARTERS=[
  {name:'Pull',ex:[['Deadlift',3,5,100],['Barbell row',3,8,60],['Assisted chin-up',3,8,30],['Face pull',3,15,20,1],['Dumbbell curl',3,10,12.5],['Farmer’s carry',3,30,24]]},
  {name:'Legs',ex:[['Squat',3,6,80],['Romanian deadlift',3,8,70],['Leg press',3,10,140],['Lying leg curl',3,12,40,1],['Standing calf raise',4,12,60],['Plank',3,45,0]]}];
 const PLAN=[
- {name:'Season Lower',why:'Strength, power and hamstring armour. Restart weeks: 2 sets, Goblet squat for squats, Lying leg curl for Nordics, no jumps',ex:[['Front box jump',3,4],['Barbell full squat',3,8],['Romanian deadlift',3,8],['Bulgarian split squat',3,8],['Nordic curl',3,6,1],['Calf press on the leg press machine',3,12],['Side plank',2,30]]},
- {name:'Season Upper',why:'Chest, back and arms, kind to the right shoulder. Warm-up pair first, every time',ex:[['Band pull-apart',2,15,1],['External rotation with band',2,15],['Incline dumbbell bench with palms facing in',3,10],['Chest-supported dumbbell row',3,10],['Close-grip lat pulldown',3,10],['Lateral raise',3,15,1],['Face pull',3,15],['Hammer curl',3,10,1],['Rope pushdown',3,12]]},
- {name:'Season Full body',why:'Athletic strength. In February (between soccer nights) do 2 sets of the leg moves and keep them easy',ex:[['Trap bar deadlift',3,5],['Chin-up',3,8,1],['Dumbbell bench press with neutral grip',3,10],['Step-up',3,8],['Seated cable row',3,10],['Pallof press',3,10,1],['Farmer’s carry',3,30]]},
- {name:'Season Engine',why:'January only, optional. Air bike: 30s flat out, 90s easy, add a round each week up to 10',ex:[['Air bike',6,30,0,'time'],['Lateral bound',3,5],['Dead bug',3,8]]}];
+ {name:'Season Lower',why:'Heavy squats for sprint and jump strength, Nordics and Copenhagens to protect hamstrings and groin. Restart weeks: 2 sets, Goblet squat for squats, Lying leg curl for Nordics, no jumps',ex:[['Front box jump',3,4,0,0,90],['Barbell full squat',4,5,0,0,180],['Romanian deadlift',3,8,0,0,120],['Bulgarian split squat',3,8,0,0,90],['Nordic curl',3,5,1,0,0],['Calf press on the leg press machine',3,12,0,0,90],['Copenhagen side plank',3,20,0,'time',45]]},
+ {name:'Season Upper',why:'Chest, back and arms for size, kind to the right shoulder. Paired moves work opposite muscles, so each muscle still gets 2+ min between its sets',ex:[['Band pull-apart',2,15,1,0,0],['External rotation with band',2,15,0,0,45],['Incline dumbbell bench with palms facing in',4,8,1,0,0],['Chest-supported dumbbell row',4,10,0,0,90],['Close-grip lat pulldown',3,10,0,0,90],['Lateral raise',3,15,1,0,0],['Face pull',3,15,0,0,60],['Hammer curl',3,10,1,0,0],['Rope pushdown',3,12,0,0,60]]},
+ {name:'Season Full body',why:'Athletic strength and more chest and back. In February (between soccer nights) do 2 sets of the leg moves and keep them easy',ex:[['Trap bar deadlift',3,5,0,0,180],['Chin-up',4,8,1,0,0],['Dumbbell bench press with neutral grip',4,10,0,0,120],['Step-up',3,8,0,0,90],['Copenhagen side plank',3,20,1,'time',0],['Pallof press',3,10,0,0,60],['Farmer’s carry',3,30,0,0,90]]},
+ {name:'Season Engine',why:'January, once or twice a week. Air bike 4 × 4 min hard (breathing heavily, can only say a few words) with 3 min easy between. Proven to lift soccer fitness',ex:[['Air bike',4,240,0,'time',180],['Lateral bound',3,5,0,0,60],['Dead bug',3,8,0,0,45]]}];
 const TEMPLATES=[...PLAN,
- {name:'Push',why:'Chest, shoulders and triceps',ex:[['Bench press',4,6],['Overhead press',3,8],['Incline dumbbell press',3,10],['Lateral raise',3,12,1],['Triceps pushdown',3,12]]},
- {name:'Pull',why:'Back, rear delts and biceps',ex:[['Deadlift',3,5],['Barbell row',3,8],['Lat pulldown',3,10],['Face pull',3,15,1],['Dumbbell curl',3,10],['Farmer’s carry',3,30]]},
- {name:'Legs',why:'Quads, hamstrings, glutes and calves',ex:[['Squat',4,6],['Romanian deadlift',3,8],['Leg press',3,10],['Lying leg curl',3,12,1],['Standing calf raise',4,12],['Plank',3,45]]},
- {name:'Upper',why:'Upper body in one session',ex:[['Bench press',4,6],['Barbell row',4,8],['Dumbbell shoulder press',3,10],['Lat pulldown',3,10],['Hammer curl',3,12,1],['Triceps pushdown',3,12]]},
- {name:'Lower',why:'Legs and core, good around soccer',ex:[['Squat',4,6],['Romanian deadlift',3,8],['Bulgarian split squat',3,10],['Seated leg curl',3,12],['Standing calf raise',4,12],['Hanging leg raise',3,12]]},
- {name:'Full body',why:'Everything once, for busy weeks',ex:[['Squat',3,8],['Bench press',3,8],['Seated cable row',3,10],['Hip thrust',3,10],['Lateral raise',3,12,1],['Pallof press',3,12]]}];
+ {name:'Push',why:'Chest, shoulders and triceps',ex:[['Bench press',4,6,0,0,180],['Overhead press',3,8,0,0,150],['Incline dumbbell press',3,10,0,0,120],['Lateral raise',3,12,1,0,0],['Triceps pushdown',3,12,0,0,90]]},
+ {name:'Pull',why:'Back, rear delts and biceps',ex:[['Deadlift',3,5,0,0,180],['Barbell row',3,8,0,0,120],['Lat pulldown',3,10,0,0,90],['Face pull',3,15,1,0,0],['Dumbbell curl',3,10,0,0,90],['Farmer’s carry',3,30,0,0,90]]},
+ {name:'Legs',why:'Quads, hamstrings, glutes and calves',ex:[['Squat',4,6,0,0,180],['Romanian deadlift',3,8,0,0,120],['Leg press',3,10,0,0,120],['Lying leg curl',3,12,1,0,0],['Standing calf raise',4,12,0,0,90],['Plank',3,45,0,0,60]]},
+ {name:'Upper',why:'Upper body in one session',ex:[['Bench press',4,6,0,0,180],['Barbell row',4,8,0,0,120],['Dumbbell shoulder press',3,10,0,0,120],['Lat pulldown',3,10,0,0,90],['Hammer curl',3,12,1,0,0],['Triceps pushdown',3,12,0,0,60]]},
+ {name:'Lower',why:'Legs and core, good around soccer',ex:[['Squat',4,6,0,0,180],['Romanian deadlift',3,8,0,0,120],['Bulgarian split squat',3,10,0,0,90],['Seated leg curl',3,12,0,0,90],['Standing calf raise',4,12,0,0,90],['Hanging leg raise',3,12,0,0,60]]},
+ {name:'Full body',why:'Everything once, for busy weeks',ex:[['Squat',3,8,0,0,180],['Bench press',3,8,0,0,150],['Seated cable row',3,10,0,0,90],['Hip thrust',3,10,0,0,120],['Lateral raise',3,12,1,0,0],['Pallof press',3,12,0,0,60]]}];
 const EQS=['Barbell','Dumbbell','Cable','Machine','Bodyweight','Kettlebell','Bands','EZ bar','Medicine ball','Exercise ball','Other'];
 const SYN={db:'dumbbell',bb:'barbell',kb:'kettlebell',rdl:'romanian deadlift',ohp:'overhead press',tricep:'triceps',bicep:'biceps',delts:'delt',deltoid:'delt',deltoids:'delt',abs:'core',ab:'core',abdominals:'core',abdominal:'core',lat:'lats',quad:'quads',quadriceps:'quads',glute:'glutes',calf:'calves',pec:'chest',pecs:'chest',trap:'traps',hammies:'hamstrings'};
 const PL=[[25,'#d7262b',30,190],[20,'#1f4fd1',27,190],[15,'#f2c200',23,190],[10,'#1e9e4a',19,190],[5,'#f3f4f6',15,112],[2.5,'#2a2d33',12,94],[1.25,'#a3aab6',10,80]];
@@ -649,7 +651,7 @@ function planLbl(e){
  const t=T(e),w=num(e.w),r=esc(e.r);
  const reps=t==='time'?r+'s':t==='carry'?r+' m':r;
  const wt=!w?'':t==='bw'||t==='time'?' · +'+fmtW(w)+' kg':t==='assist'?' · '+fmtW(w)+' kg assist':t==='carry'?' · '+fmtW(w)+' kg/hand':' · '+fmtW(w)+' kg';
- return `${esc(e.s)} × ${reps}${wt}`;
+ return `${esc(e.s)} × ${reps}${wt}${e.rest>0?' · rest '+restLbl(+e.rest):''}`;
 }
 function groups(list){const out=[];let cur=[];list.forEach((e,i)=>{cur.push(i);if(!e.ss||i===list.length-1){out.push(cur);cur=[]}});return out}
 const typeOpts=t=>Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${k===t?' selected':''}>${v}</option>`).join('');
@@ -1004,7 +1006,7 @@ $('actForm').addEventListener('submit',e=>{
 function start(rid){
  const r=routines.find(x=>x.id===rid);
  const ex=r?(r.ex||[]).filter(e=>e.n).map(e=>{const pe=lastEntry(e.n),prev=pe&&pe.sets,n=Math.max(1,parseInt(e.s)||3);
-  return {n:e.n,t:T(e),ss:!!e.ss,note:'',sets:Array.from({length:n},(_,j)=>{const p=prev&&prev.length&&(prev[j]||prev[prev.length-1]);return {w:p?String(p.w??''):(e.w?String(e.w):''),r:p?String(p.r??''):(e.r?String(e.r):''),ok:false}})}}):[];
+  return {n:e.n,t:T(e),ss:!!e.ss,...(parseInt(e.rest)>0?{rest:parseInt(e.rest)}:{}),note:'',sets:Array.from({length:n},(_,j)=>{const p=prev&&prev.length&&(prev[j]||prev[prev.length-1]);return {w:p?String(p.w??''):(e.w?String(e.w):''),r:p?String(p.r??''):(e.r?String(e.r):''),ok:false}})}}):[];
  active={id:newId(),name:r?r.name:'Workout',routineId:rid||'',start:Date.now(),done:false,ex};
  focusEx=0;saveNow();renderLive();go('today');
 }
@@ -1064,7 +1066,8 @@ function markDone(i,j,val){
    const n=active.ex.length,order=[...Array(n).keys()].map(k=>(i+1+k)%n),nx=order.find(k=>active.ex[k].sets.some(y=>!y.ok));
    if(nx!==undefined){setFocus(nx);const el=document.querySelector(`.ex[data-i="${nx}"]`);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})}
   }
-  startRest();
+  {const g=groups(active.ex).find(g=>g.includes(i)),last=g[g.length-1];
+   if(i===last||active.ex[last].sets.every(y=>y.ok))startRest(parseInt(active.ex[i===last?i:last].rest)||0);else stopRest()}
  }
  drawBar();endRow();saveLater();
 }
@@ -1194,7 +1197,7 @@ function nextUp(){
   return `Next: ${e.n} · set ${j+1}${has?' · '+(t==='bar'||t==='load'?fmtW(num(s.w))+' kg × '+fmtW(R(s)):fmtSet(s,t)):''}`}
  return 'All sets ticked. Finish when you’re ready.';
 }
-function startRest(){unlockAudio();restEnd=Date.now()+restLen*1000;restTotal=restLen;restAlerted=false;$('restNext').textContent=nextUp();$('rest').classList.remove('hide','go');tickRest()}
+function startRest(sec){const len=sec>0?sec:restLen;unlockAudio();restEnd=Date.now()+len*1000;restTotal=len;restAlerted=false;$('restNext').textContent=nextUp();$('rest').classList.remove('hide','go');tickRest()}
 function stopRest(){restEnd=0;$('rest').classList.add('hide')}
 function tickRest(){
  if(!restEnd)return;
@@ -1240,30 +1243,34 @@ function drawRows(){
  <div class="rsub"><label class="mini"><span>Type</span><select id="rt-${i}">${typeOpts(e.t)}</select></label>
  <label class="mini"><span>Sets</span><input id="rs-${i}" inputmode="numeric" value="${esc(e.s)}"></label>
  <label class="mini"><span>${REPCOL[e.t]||'Reps'}</span><input id="rr-${i}" inputmode="numeric" value="${esc(e.r)}"></label>
- <label class="mini"><span>${COL[e.t]||'kg'}</span><input id="rw-${i}" inputmode="decimal" value="${esc(e.w)}"${e.t==='bw'||e.t==='time'?' placeholder="0"':''}></label></div>
+ <label class="mini"><span>${COL[e.t]||'kg'}</span><input id="rw-${i}" inputmode="decimal" value="${esc(e.w)}"${e.t==='bw'||e.t==='time'?' placeholder="0"':''}></label>
+ <label class="mini"><span>Rest</span><select id="rx-${i}">${RESTS.map(([v,l,ll])=>`<option value="${v}"${v===(+e.rest||0)?' selected':''} aria-label="${v?ll+' rest':'Auto rest (timer default)'}">${l}</option>`).join('')}${e.rest>0&&!RESTS.some(x=>x[0]===+e.rest)?`<option value="${+e.rest}" selected>${+e.rest}s</option>`:''}</select></label></div>
  ${muBlock(e.n,'r'+i)}
  ${i<rows.length-1?`<label class="lnk"><input type="checkbox" id="rl-${i}"${e.ss?' checked':''}> Superset with the next exercise</label>`:''}
  </div>`).join('');
  if(fid&&$(fid))$(fid).focus();
 }
-function readRows(){rows=rows.map((o,i)=>({...o,n:$('rn-'+i).value.trim(),t:$('rt-'+i).value,s:$('rs-'+i).value.trim(),r:$('rr-'+i).value.trim(),w:$('rw-'+i).value.trim(),ss:!!($('rl-'+i)&&$('rl-'+i).checked)}))}
+function readRows(){rows=rows.map((o,i)=>({...o,n:$('rn-'+i).value.trim(),t:$('rt-'+i).value,s:$('rs-'+i).value.trim(),r:$('rr-'+i).value.trim(),w:$('rw-'+i).value.trim(),rest:$('rx-'+i)?+$('rx-'+i).value||0:(o.rest||0),ss:!!($('rl-'+i)&&$('rl-'+i).checked)}))}
 function openEditor(r,asNew){
  editing=r&&!asNew?r.id:'new';$('rEditT').textContent=r&&!asNew?'Edit routine':asNew||'New routine';$('rName').value=r?r.name:'';
  $('tList').classList.add('hide');$('tplBtn').setAttribute('aria-expanded','false');$('rHeadBtns').classList.add('hide');
- rows=r&&r.ex&&r.ex.length?r.ex.map(e=>({n:e.n,t:T(e),s:String(e.s??''),r:String(e.r??''),w:e.w?String(e.w):'',ss:!!e.ss,tm:true})):[{n:'',t:'load',s:'3',r:'10',w:'',ss:false,tm:false}];
+ rows=r&&r.ex&&r.ex.length?r.ex.map(e=>({n:e.n,t:T(e),s:String(e.s??''),r:String(e.r??''),w:e.w?String(e.w):'',rest:+e.rest||0,ss:!!e.ss,tm:true})):[{n:'',t:'load',s:'3',r:'10',w:'',ss:false,tm:false}];
  drawRows();$('rEdit').classList.remove('hide');$('rList').classList.add('hide');$('newR').classList.add('hide');$('rName').focus();
 }
 function closeEditor(){editing=null;$('rEdit').classList.add('hide');$('rList').classList.remove('hide');$('newR').classList.remove('hide');$('rHeadBtns').classList.remove('hide')}
-const tplRoutine=tp=>({name:tp.name,ex:tp.ex.map(([n,s,r,ss,t])=>({n,t:t||typeOf(n),s,r,w:'',ss:!!ss}))});
+const planOld=()=>PLAN.map(tp=>{const r=routines.find(x=>key(x.name)===key(tp.name));if(!r)return null;const want=tplRoutine(tp).ex,sig=l=>JSON.stringify((l||[]).map(e=>[e.n,+e.s,+e.r,!!e.ss,+e.rest||0]));return sig(r.ex)===sig(want)?null:r}).filter(Boolean);
+const tplRoutine=tp=>({name:tp.name,ex:tp.ex.map(([n,s,r,ss,t,rest])=>({n,t:t||typeOf(n),s,r,w:'',ss:!!ss,...(rest?{rest}:{})}))});
 function renderTemplates(){
  const have=new Set(routines.map(r=>key(r.name)));
  $('tList').innerHTML=`<p class="mut">Pick a template to start a new routine. You can rename it, swap exercises and set weights before saving. Weights fill in from your last session when you start it.</p>`
-  +(()=>{const miss=PLAN.filter(tp=>!have.has(key(tp.name)));return `<div class="card seasonplan"><div class="head"><h3>Your season plan</h3>${miss.length?'':'<span class="mut">All added</span>'}</div><p class="mut" style="font-size:14px">Lower, Upper, Full body and Engine, built for soccer fitness and muscle by 3 March. January: Mon Lower, Wed Upper, Fri Full body, Sat Engine (optional), soccer Sunday. February: Mon Upper, Wed Full body, Sat Lower, soccer Tue and Thu.</p>${miss.length?`<div class="row"><button class="pri" id="planAdd">Add ${miss.length===PLAN.length?'all 4 routines':'the '+miss.length+' missing'}</button></div>`:''}</div>`})()
+  +(()=>{const miss=PLAN.filter(tp=>!have.has(key(tp.name))),old=planOld();return `<div class="card seasonplan"><div class="head"><h3>Your season plan</h3>${miss.length||old.length?'':'<span class="mut">All added</span>'}</div><p class="mut" style="font-size:14px">Lower, Upper, Full body and Engine, built for soccer fitness and muscle by 3 March. January: Mon Lower, Wed Upper, Fri Full body, Sat Engine, soccer Sunday. February: Mon Upper, Wed Full body, Sat Lower, soccer Tue and Thu.</p>${old.length?`<p style="font-size:14px"><b>Updated plan:</b> new sets, reps and rest times. Updating replaces the exercises in your ${old.map(r=>esc(r.name)).join(', ')} routine${old.length>1?'s':''}. Your logged workouts aren’t changed.</p>`:''}${miss.length||old.length?`<div class="row">${old.length?`<button class="pri" id="planUpd">Update my season routines</button>`:''}${miss.length?`<button class="${old.length?'':'pri'}" id="planAdd">Add ${miss.length===PLAN.length?'all 4 routines':'the '+miss.length+' missing'}</button>`:''}</div>`:''}</div>`})()
   +`<div class="cards">`
   +TEMPLATES.map((tp,i)=>{const r=tplRoutine(tp),h=have.has(key(tp.name));return `<div class="card${h?' have':''}"><div class="head"><h3>${esc(tp.name)}</h3>${h?'<span class="mut">You have one</span>':''}</div><p class="mut" style="font-size:14px">${esc(tp.why)}</p><ul class="rlist">${exLines(r.ex).map(([e,inss])=>`<li${inss?' class="inss"':''}><span>${esc(e.n)}</span><span class="mut">${planLbl(e)}</span></li>`).join('')}</ul><div class="row"><button class="pri" data-tpl="${i}">Use template</button></div></div>`}).join('')+'</div>';
 }
 $('tplBtn').onclick=()=>{const open=$('tList').classList.toggle('hide')===false;$('tplBtn').setAttribute('aria-expanded',String(open));if(open){renderTemplates();$('tList').scrollIntoView({block:'nearest',behavior:'smooth'})}};
-$('tList').addEventListener('click',e=>{if(e.target.closest('#planAdd')){const have=new Set(routines.map(r=>key(r.name))),now=Date.now(),add=PLAN.filter(tp=>!have.has(key(tp.name)));
+$('tList').addEventListener('click',e=>{const ub=e.target.closest('#planUpd');if(ub){if(!ub.dataset.armed){ub.dataset.armed='1';ub.textContent='Tap again to update';setTimeout(()=>{if(ub.isConnected){delete ub.dataset.armed;ub.textContent='Update my season routines'}},4000);return}let n=0;planOld().forEach(r=>{const tp=PLAN.find(t=>key(t.name)===key(r.name)),want=tplRoutine(tp).ex.map(x=>{const o=(r.ex||[]).find(y=>key(y.n)===key(x.n));return o&&o.w?{...x,w:o.w}:x});const o={...r,ex:want};upsert(routines,o);write('routines',o.id,strip(o));n++});
+  renderRoutines();renderIdle();renderTemplates();toast('Updated '+n+' season routine'+(n===1?'':'s'));return}
+ if(e.target.closest('#planAdd')){const have=new Set(routines.map(r=>key(r.name))),now=Date.now(),add=PLAN.filter(tp=>!have.has(key(tp.name)));
   add.forEach((tp,i)=>{const o={id:newId(),created:now+i,...tplRoutine(tp)};upsert(routines,o);write('routines',o.id,strip(o))});
   renderRoutines();renderIdle();renderTemplates();toast(add.length?'Added '+add.length+' season routines':'Already added');return}
  const b=e.target.closest('[data-tpl]');if(!b)return;const tp=TEMPLATES[+b.dataset.tpl];if(!tp)return;
@@ -1387,7 +1394,7 @@ $('rEdit').addEventListener('submit',e=>{
  e.preventDefault();readRows();
  const name=$('rName').value.trim();if(!name)return;
  const old=routines.find(r=>r.id===editing);
- const o={id:old?old.id:newId(),name,created:old?old.created:Date.now(),ex:rows.filter(x=>x.n).map(x=>({n:x.n,t:x.t,s:parseInt(x.s)||3,r:parseInt(x.r)||0,w:num(x.w)||'',ss:!!x.ss}))};
+ const o={id:old?old.id:newId(),name,created:old?old.created:Date.now(),ex:rows.filter(x=>x.n).map(x=>({n:x.n,t:x.t,s:parseInt(x.s)||3,r:parseInt(x.r)||0,w:num(x.w)||'',...(x.rest>0?{rest:+x.rest}:{}),ss:!!x.ss}))};
  rows.filter(x=>x.n&&x.tm&&typeOf(x.n)!==x.t).forEach(x=>setLib(x.n,{t:x.t}));
  upsert(routines,o);write('routines',o.id,strip(o));closeEditor();renderRoutines();renderIdle();toast('Routine saved');
 });
