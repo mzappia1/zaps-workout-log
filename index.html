@@ -39,7 +39,7 @@ textarea{padding:10px 12px;resize:vertical;line-height:1.4}
 .mut{color:var(--mut)}.hide{display:none!important}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.card.plan{border-left:5px solid var(--red);margin-top:14px}
+.card.seasonplan{border-left:5px solid var(--red);margin-top:14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:18px}
 .card{border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:10px;align-content:start}
 .card.dash{border-style:dashed;background:var(--soft)}
@@ -1238,7 +1238,7 @@ const tplRoutine=tp=>({name:tp.name,ex:tp.ex.map(([n,s,r,ss,t])=>({n,t:t||typeOf
 function renderTemplates(){
  const have=new Set(routines.map(r=>key(r.name)));
  $('tList').innerHTML=`<p class="mut">Pick a template to start a new routine. You can rename it, swap exercises and set weights before saving. Weights fill in from your last session when you start it.</p>`
-  +(()=>{const miss=PLAN.filter(tp=>!have.has(key(tp.name)));return `<div class="card plan"><div class="head"><h3>Your season plan</h3>${miss.length?'':'<span class="mut">All added</span>'}</div><p class="mut" style="font-size:14px">Lower, Upper, Full body and Engine, built for soccer fitness and muscle by 3 March. January: Mon Lower, Wed Upper, Fri Full body, Sat Engine (optional), soccer Sunday. February: Mon Upper, Wed Full body, Sat Lower, soccer Tue and Thu.</p>${miss.length?`<div class="row"><button class="pri" id="planAdd">Add ${miss.length===PLAN.length?'all 4 routines':'the '+miss.length+' missing'}</button></div>`:''}</div>`})()
+  +(()=>{const miss=PLAN.filter(tp=>!have.has(key(tp.name)));return `<div class="card seasonplan"><div class="head"><h3>Your season plan</h3>${miss.length?'':'<span class="mut">All added</span>'}</div><p class="mut" style="font-size:14px">Lower, Upper, Full body and Engine, built for soccer fitness and muscle by 3 March. January: Mon Lower, Wed Upper, Fri Full body, Sat Engine (optional), soccer Sunday. February: Mon Upper, Wed Full body, Sat Lower, soccer Tue and Thu.</p>${miss.length?`<div class="row"><button class="pri" id="planAdd">Add ${miss.length===PLAN.length?'all 4 routines':'the '+miss.length+' missing'}</button></div>`:''}</div>`})()
   +`<div class="cards">`
   +TEMPLATES.map((tp,i)=>{const r=tplRoutine(tp),h=have.has(key(tp.name));return `<div class="card${h?' have':''}"><div class="head"><h3>${esc(tp.name)}</h3>${h?'<span class="mut">You have one</span>':''}</div><p class="mut" style="font-size:14px">${esc(tp.why)}</p><ul class="rlist">${exLines(r.ex).map(([e,inss])=>`<li${inss?' class="inss"':''}><span>${esc(e.n)}</span><span class="mut">${planLbl(e)}</span></li>`).join('')}</ul><div class="row"><button class="pri" data-tpl="${i}">Use template</button></div></div>`}).join('')+'</div>';
 }
