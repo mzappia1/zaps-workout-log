@@ -201,6 +201,11 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
 </style>
 <section id="v-today">
  <div id="idle">
+  <div class="head" style="margin-top:0"><h2>Start a workout</h2><button id="logAct">Log sport or activity</button></div>
+  <p class="mut" style="margin-top:6px">Pick a routine, or start empty and add exercises as you go.</p>
+  <div id="startList" class="cards"></div>
+  <div id="lastBox"></div>
+  <div style="height:34px" aria-hidden="true"></div>
   <div id="dash" class="dboard"></div>
   <section class="dc sleepc" aria-labelledby="slTitle">
    <div class="slgrid">
@@ -224,10 +229,6 @@ nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
    </div>
   </section>
   <div id="dash2" class="dboard"></div>
-  <div class="head" style="margin-top:34px"><h2>Start a workout</h2><button id="logAct">Log sport or activity</button></div>
-  <p class="mut" style="margin-top:6px">Pick a routine, or start empty and add exercises as you go.</p>
-  <div id="startList" class="cards"></div>
-  <div id="lastBox"></div>
  </div>
  <div id="live" class="hide">
   <div class="livegrid">
