@@ -39,6 +39,7 @@ textarea{padding:10px 12px;resize:vertical;line-height:1.4}
 .mut{color:var(--mut)}.hide{display:none!important}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.card.plan{border-left:5px solid var(--red);margin-top:14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:18px}
 .card{border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:10px;align-content:start}
 .card.dash{border-style:dashed;background:var(--soft)}
@@ -538,7 +539,12 @@ const STARTERS=[
  {name:'Push',ex:[['Bench press',3,8,60],['Overhead press',3,8,40],['Incline dumbbell press',3,10,22.5],['Lateral raise',3,12,8,1],['Triceps pushdown',3,12,25]]},
  {name:'Pull',ex:[['Deadlift',3,5,100],['Barbell row',3,8,60],['Assisted chin-up',3,8,30],['Face pull',3,15,20,1],['Dumbbell curl',3,10,12.5],['Farmer’s carry',3,30,24]]},
  {name:'Legs',ex:[['Squat',3,6,80],['Romanian deadlift',3,8,70],['Leg press',3,10,140],['Lying leg curl',3,12,40,1],['Standing calf raise',4,12,60],['Plank',3,45,0]]}];
-const TEMPLATES=[
+const PLAN=[
+ {name:'Season Lower',why:'Strength, power and hamstring armour. Restart weeks: 2 sets, Goblet squat for squats, Lying leg curl for Nordics, no jumps',ex:[['Front box jump',3,4],['Barbell full squat',3,8],['Romanian deadlift',3,8],['Bulgarian split squat',3,8],['Nordic curl',3,6,1],['Calf press on the leg press machine',3,12],['Side plank',2,30]]},
+ {name:'Season Upper',why:'Chest, back and arms, kind to the right shoulder. Warm-up pair first, every time',ex:[['Band pull-apart',2,15,1],['External rotation with band',2,15],['Incline dumbbell bench with palms facing in',3,10],['Chest-supported dumbbell row',3,10],['Close-grip lat pulldown',3,10],['Lateral raise',3,15,1],['Face pull',3,15],['Hammer curl',3,10,1],['Rope pushdown',3,12]]},
+ {name:'Season Full body',why:'Athletic strength. In February (between soccer nights) do 2 sets of the leg moves and keep them easy',ex:[['Trap bar deadlift',3,5],['Chin-up',3,8,1],['Dumbbell bench press with neutral grip',3,10],['Step-up',3,8],['Seated cable row',3,10],['Pallof press',3,10,1],['Farmer’s carry',3,30]]},
+ {name:'Season Engine',why:'January only, optional. Air bike: 30s flat out, 90s easy, add a round each week up to 10',ex:[['Air bike',6,30,0,'time'],['Lateral bound',3,5],['Dead bug',3,8]]}];
+const TEMPLATES=[...PLAN,
  {name:'Push',why:'Chest, shoulders and triceps',ex:[['Bench press',4,6],['Overhead press',3,8],['Incline dumbbell press',3,10],['Lateral raise',3,12,1],['Triceps pushdown',3,12]]},
  {name:'Pull',why:'Back, rear delts and biceps',ex:[['Deadlift',3,5],['Barbell row',3,8],['Lat pulldown',3,10],['Face pull',3,15,1],['Dumbbell curl',3,10],['Farmer’s carry',3,30]]},
  {name:'Legs',why:'Quads, hamstrings, glutes and calves',ex:[['Squat',4,6],['Romanian deadlift',3,8],['Leg press',3,10],['Lying leg curl',3,12,1],['Standing calf raise',4,12],['Plank',3,45]]},
@@ -1228,14 +1234,19 @@ function openEditor(r,asNew){
  drawRows();$('rEdit').classList.remove('hide');$('rList').classList.add('hide');$('newR').classList.add('hide');$('rName').focus();
 }
 function closeEditor(){editing=null;$('rEdit').classList.add('hide');$('rList').classList.remove('hide');$('newR').classList.remove('hide');$('rHeadBtns').classList.remove('hide')}
-const tplRoutine=tp=>({name:tp.name,ex:tp.ex.map(([n,s,r,ss])=>({n,t:typeOf(n),s,r,w:'',ss:!!ss}))});
+const tplRoutine=tp=>({name:tp.name,ex:tp.ex.map(([n,s,r,ss,t])=>({n,t:t||typeOf(n),s,r,w:'',ss:!!ss}))});
 function renderTemplates(){
  const have=new Set(routines.map(r=>key(r.name)));
- $('tList').innerHTML=`<p class="mut">Pick a template to start a new routine. You can rename it, swap exercises and set weights before saving. Weights fill in from your last session when you start it.</p><div class="cards">`
+ $('tList').innerHTML=`<p class="mut">Pick a template to start a new routine. You can rename it, swap exercises and set weights before saving. Weights fill in from your last session when you start it.</p>`
+  +(()=>{const miss=PLAN.filter(tp=>!have.has(key(tp.name)));return `<div class="card plan"><div class="head"><h3>Your season plan</h3>${miss.length?'':'<span class="mut">All added</span>'}</div><p class="mut" style="font-size:14px">Lower, Upper, Full body and Engine, built for soccer fitness and muscle by 3 March. January: Mon Lower, Wed Upper, Fri Full body, Sat Engine (optional), soccer Sunday. February: Mon Upper, Wed Full body, Sat Lower, soccer Tue and Thu.</p>${miss.length?`<div class="row"><button class="pri" id="planAdd">Add ${miss.length===PLAN.length?'all 4 routines':'the '+miss.length+' missing'}</button></div>`:''}</div>`})()
+  +`<div class="cards">`
   +TEMPLATES.map((tp,i)=>{const r=tplRoutine(tp),h=have.has(key(tp.name));return `<div class="card${h?' have':''}"><div class="head"><h3>${esc(tp.name)}</h3>${h?'<span class="mut">You have one</span>':''}</div><p class="mut" style="font-size:14px">${esc(tp.why)}</p><ul class="rlist">${exLines(r.ex).map(([e,inss])=>`<li${inss?' class="inss"':''}><span>${esc(e.n)}</span><span class="mut">${planLbl(e)}</span></li>`).join('')}</ul><div class="row"><button class="pri" data-tpl="${i}">Use template</button></div></div>`}).join('')+'</div>';
 }
 $('tplBtn').onclick=()=>{const open=$('tList').classList.toggle('hide')===false;$('tplBtn').setAttribute('aria-expanded',String(open));if(open){renderTemplates();$('tList').scrollIntoView({block:'nearest',behavior:'smooth'})}};
-$('tList').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(!b)return;const tp=TEMPLATES[+b.dataset.tpl];if(!tp)return;
+$('tList').addEventListener('click',e=>{if(e.target.closest('#planAdd')){const have=new Set(routines.map(r=>key(r.name))),now=Date.now(),add=PLAN.filter(tp=>!have.has(key(tp.name)));
+  add.forEach((tp,i)=>{const o={id:newId(),created:now+i,...tplRoutine(tp)};upsert(routines,o);write('routines',o.id,strip(o))});
+  renderRoutines();renderIdle();renderTemplates();toast(add.length?'Added '+add.length+' season routines':'Already added');return}
+ const b=e.target.closest('[data-tpl]');if(!b)return;const tp=TEMPLATES[+b.dataset.tpl];if(!tp)return;
  const r=tplRoutine(tp);if(routines.some(x=>key(x.name)===key(r.name)))r.name+=' 2';openEditor(r,'New routine from template')});
 function routineFromSession(s){
  return {name:s.name&&s.name!=='Workout'?s.name:'My workout',ex:(s.ex||[]).filter(e=>(e.sets||[]).length).map(e=>{const t=T(e),st=e.sets.filter(x=>R(x)>0),top=st.length?st.reduce((a,x)=>(pbVal(t,x)??-1e9)>(pbVal(t,a)??-1e9)?x:a):{w:'',r:''};return {n:e.n,t,s:e.sets.length,r:R(top)||'',w:num(top.w)||'',ss:!!e.ss}})};
